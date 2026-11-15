@@ -54,6 +54,7 @@ void vmm_map(uint64_t* pml4_virt, uint64_t virt, uint64_t phys, uint64_t flags) 
     // Flush the processor cache (TLB) for the modified address
     __asm__ volatile("invlpg (%0)" :: "r"(virt) : "memory");
 }
+
 void vmm_init(void) {
     // Allocate a physical page for the new root PML4 table
     uint64_t pml4_phys = pmm_alloc_page();

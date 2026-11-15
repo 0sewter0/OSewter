@@ -9,7 +9,7 @@ static block_header_t* free_list = NULL;
 
 static block_header_t* kheap_extend(size_t size) {
     size_t pages = (size + sizeof(block_header_t) + 4095) / 4096;
-    uint64_t* pml4 = get_pml4_address();
+    uint64_t* pml4 = (uint64_t*)get_pml4_address();
     
     uint64_t new_block_vaddr = kheap_current_end;
 

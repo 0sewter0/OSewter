@@ -33,7 +33,9 @@ OBJ = src/kernel.o \
 	  src/mm/vmm.o \
 	  src/lib/stdio.o \
 	  src/arch/x86_64/gdt/tss/tss.o \
-	  src/klib/mem/kmalloc.o
+	  src/klib/mem/kmalloc.o \
+	  src/arch/x86_64/interrupts/apic/apic.o \
+	  src/arch/x86_64/interrupts/pic/pic.o
 
 src/mm/pmm.o: src/mm/pmm.c src/mm/pmm.h src/limine.h
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -70,6 +72,12 @@ src/drivers/serial.o: src/drivers/serial.c src/drivers/serial.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 src/klib/string.o: src/klib/string.c src/klib/string.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+src/arch/x86_64/interrupts/apic/apic.o: src/arch/x86_64/interrupts/apic/apic.c src/arch/x86_64/interrupts/apic/apic.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+src/arch/x86_64/interrupts/pic/pic.o: src/arch/x86_64/interrupts/pic/pic.c src/arch/x86_64/interrupts/pic/pic.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 iso_root/limine.conf: src/limine.conf

@@ -20,6 +20,9 @@ void idt_set_descriptor(uint8_t vector, void* isr, uint8_t attributes, uint8_t i
     idt[vector].reserved   = 0;
 }
 
+extern void apic_error_handler(void);
+extern void apic_spurious_handler(void);
+
 void idt_init(void) {
     idt_ptr.limit = (sizeof(struct idt_entry) * 256) - 1;
     idt_ptr.base  = (uint64_t)&idt;
@@ -30,13 +33,15 @@ void idt_init(void) {
     // Bit 4 (Storage) = 0 (For interrupt gates)
     // Bits 3-0 (Type) = 1110 (0xE - 64-bit Interrupt Gate)
 
-     for(uint8_t vector = 0; vector < 32; vector++) {
+    for(uint8_t vector = 0; vector < 32; vector++) {
         idt_set_descriptor(vector, isr_stub_table[vector], 0x8E, 0);
     }    
     idt_set_descriptor(8, isr_stub_table[8], 0x8E, 1);
 
+    idt_set_descriptor(0xFE, (void*)apic_error_handler, 0x8E, 0);
+    idt_set_descriptor(0xFF, (void*)apic_spurious_handler, 0x8E, 0);
+
     __asm__ volatile ("lidt %0" :: "m"(idt_ptr));
-    __asm__ volatile ("sti");
 }
 
 static const char* exception_messages[] = {
@@ -68,8 +73,6 @@ void idt_handler(struct interrupt_frame* frame) {
             __asm__ volatile ("mov %%cr2, %0" : "=r"(faulty_address));
 
             kprintf("CR2 (Faulty Memory Address): %x", faulty_address, "\n");
-            kprintf("\nAddress captured into CR2 successfully.\n");
-
             kprintf("Error code: %x", frame->error_code);
         }
         kprintf("Crash location (RIP): %x", frame->rip, "\n");

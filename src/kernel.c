@@ -8,6 +8,7 @@
 #include "mm/vmm.h"
 #include "arch/x86_64/gdt/tss/tss.h"
 #include "drivers/serial.h"
+#include "arch/x86_64/interrupts/apic/apic.h"
 
 // Setting the base protocol revision
 __attribute__((used, section(".limine_requests")))
@@ -34,10 +35,13 @@ void _start(void) {
     gdt_init();
     idt_init();
     pmm_init();
-    serial_init();
-    serial_print("Serial logging driver initialized inside the terminal\n");
     vmm_init();
     init_tss();
+    apic_init();
+    serial_init();
+    serial_print("Serial logging driver initialized inside the terminal\n");
+    serial_print("Kernel initialized successfully!");
+
 
     for (;;) { __asm__("hlt"); }
 }

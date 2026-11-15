@@ -13,6 +13,7 @@ Custom x86_64 operating system kernel built from scratch, targeting the **AMD64 
 *   **Physical Memory Manager (PMM):** High-performance **Bitmap Allocator** operating on 64-bit machine words (`uint64_t`).
 *   **Hardware Acceleration:** Utilizes execution-level optimizations via compiler built-ins (`__builtin_ctzll`) executing the native `TZCNT`/`BSF` x86_64 instructions. Reduces search space time complexity significantly (O(N/64) word skips).
 *   **Memory Map Processing:** Parses raw physical memory maps provided by the bootloader, ensuring safety zones for reserved ACPI, MMIO, and kernel data regions. Fully enforces physical `NULL` page insulation (`bitmap_set(0)`).
+*   **Virtual Memory Manager (VMM).**  
 
 ### Low-Level Segment & Interrupt Lifecycle (`Arch / x86_64`)
 *   **Global Descriptor Table (GDT):** Flat Memory Model enforcement inside Ring 0 long mode. Implements explicit separate kernel/user code and data segment registers. Segment reloads achieved through strict 64-bit hardware Far Return mechanics (`REX.W + RETF`).
@@ -41,9 +42,12 @@ OS/
 ├── src/                 # Main Freestanding Kernel Source
 │   ├── arch/x86_64/     # Hardware Specific Architectures
 │   │   ├── gdt/         # Segment Descriptors & Far Return Assemblies
-│   │   └── idt/         # Exception Vectors & Assembly Stack Frames
+│   │   ├── idt/         # Exception Vectors & Assembly Stack Frames
+|   |   └── interrupts/  # Interrupt handlers, APIC and so on
 │   ├── drivers/         # Bare-Metal Peripheral Drivers (Serial COM1)
-│   ├── mm/              # High-Performance Memory Managers (PMM Word Bitmap)
+|   ├── klib/            # Kernel library, contains functions for memory (kmalloc, memset...)
+|   ├── lib/             # Stdio for now
+│   ├── mm/              # Memory Managers
 │   ├── kernel.c         # Kernel Initialization Orchestrator & System Entry Point
 │   └── limine.h         # Bootloader Protocol Header Definitions
 │                        # Higher-Half ELF64 Memory Layout Linker Script

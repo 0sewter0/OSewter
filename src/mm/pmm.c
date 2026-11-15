@@ -169,5 +169,5 @@ uint64_t get_pml4_address() {
         :
         : "memory"
     );
-    return cr3; 
+    return ((cr3 & ~0xFFFULL) + hhdm_request.response->offset); 
 }

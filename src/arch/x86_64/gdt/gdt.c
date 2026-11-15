@@ -65,5 +65,6 @@ void add_tss() {
     uint32_t tss_limit = sizeof(tss) - 1;
     gdt_set_tss(5, tss_base, tss_limit);
 
+    gdt_pointer.limit = (sizeof(struct gdt_entry) * 7) - 1;
     gdt_load(&gdt_pointer);
 }

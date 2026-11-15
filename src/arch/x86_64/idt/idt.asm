@@ -48,9 +48,13 @@ ISR_ERRCODE   29
 ISR_ERRCODE   30
 ISR_NOERRCODE 31
 
-extern idt_handler
+global apic_error_handler
+global apic_spurious_handler
 
-isr_common_stub:
+extern idt_handler
+extern apic_eoi
+
+%macro PUSH_ALL 0
     push rax
     push rbx
     push rcx
@@ -66,10 +70,9 @@ isr_common_stub:
     push r13
     push r14
     push r15
+%endmacro
 
-    mov rdi, rsp
-    call idt_handler
-
+%macro POP_ALL 0
     pop r15
     pop r14
     pop r13
@@ -85,6 +88,15 @@ isr_common_stub:
     pop rcx
     pop rbx
     pop rax
+%endmacro
+
+isr_common_stub:
+    PUSH_ALL
+
+    mov rdi, rsp
+    call idt_handler
+
+    POP_ALL
 
     add rsp, 16
     iretq
@@ -96,3 +108,21 @@ isr_stub_table:
     dq isr8, isr9, isr10, isr11, isr12, isr13, isr14, isr15
     dq isr16, isr17, isr18, isr19, isr20, isr21, isr22, isr23
     dq isr24, isr25, isr26, isr27, isr28, isr29, isr30, isr31
+
+apic_error_handler:
+    PUSH_ALL
+    
+    extern kprintf
+    mov rdi, 1
+    call kprintf
+    call apic_eoi
+    
+    POP_ALL
+    iretq
+
+apic_spurious_handler:
+    PUSH_ALL
+    
+    ; According to specification of Intel/AMD cannot call the eoi for Spurious interrupts
+    POP_ALL
+    iretq
