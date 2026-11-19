@@ -48,6 +48,10 @@
 #define LAPIC_LVT_TM_PERIODIC       (1 << 17)  // Timer set 
 #define LAPIC_LVT_TM_ONESHOT        (0 << 17)
 
+#define LAPIC_TIMER_DIV_16          0x3
+
+
 void apic_init(void);
 void apic_eoi(void);
 uint32_t apic_get_id(void);
+void apic_timer_init(uint8_t vector, uint32_t frequency_hz);

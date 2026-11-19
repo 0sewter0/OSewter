@@ -126,3 +126,15 @@ apic_spurious_handler:
     ; According to specification of Intel/AMD cannot call the eoi for Spurious interrupts
     POP_ALL
     iretq
+
+global apic_timer_handler
+extern timer_tick_callback
+
+apic_timer_handler:
+    PUSH_ALL
+
+    call timer_tick_callback
+    call apic_eoi
+
+    POP_ALL
+    iretq

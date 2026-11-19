@@ -8,6 +8,7 @@
 #include "mm/vmm.h"
 #include "arch/x86_64/gdt/tss/tss.h"
 #include "drivers/serial.h"
+#include "lib/stdio.h"
 #include "arch/x86_64/interrupts/apic/apic.h"
 
 // Setting the base protocol revision
@@ -26,9 +27,18 @@ void draw_pixel(struct limine_framebuffer *fb, uint64_t x, uint64_t y, uint32_t 
     *pixel_address = color;
 }
 
+volatile uint64_t system_ticks = 0;
+
+void timer_tick_callback(void) {
+    system_ticks++;
+    if(system_ticks % 1000 == 0) {
+        kprintf("1 second passed. Total ticks: %x\n", system_ticks);
+    }
+}
+
 // Long mode
 void _start(void) {
-    if (framebuffer_request.response == NULL || framebuffer_request.response->framebuffer_count < 1) {
+    if(framebuffer_request.response == NULL || framebuffer_request.response->framebuffer_count < 1) {
         for (;;) { __asm__("hlt"); }
     }
 
@@ -42,6 +52,9 @@ void _start(void) {
     serial_print("Serial logging driver initialized inside the terminal\n");
     serial_print("Kernel initialized successfully!");
 
+    apic_timer_init(0x20, 1000);
+
+    __asm__ volatile ("sti");
 
     for (;;) { __asm__("hlt"); }
 }
