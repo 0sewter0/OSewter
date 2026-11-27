@@ -18,5 +18,6 @@
 typedef uint64_t pml4_table_t[512];
 typedef uint64_t page_table_t[512];
 
+void* phys_to_virt(uint64_t phys);
 void vmm_init(void);
 void vmm_map(uint64_t* pml4, uint64_t virt, uint64_t phys, uint64_t flags);

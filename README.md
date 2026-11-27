@@ -1,6 +1,6 @@
 # OSewter — 64-bit Long Mode Custom Operating System
 
-Custom x86_64 operating system kernel built from scratch, targeting the **AMD64 Long Mode architecture**. The project is designed with a monolithic micro-framework hybrid structure, utilizing modern industry-standard toolchains and strict hardware isolation boundaries.
+Custom x86_64 operating system kernel built from scratch. The project is designed with a monolithic micro-framework hybrid structure, utilizing modern industry-standard toolchains and strict hardware isolation boundaries.
 
 ##  Architectural Architecture & Features
 
@@ -10,7 +10,7 @@ Custom x86_64 operating system kernel built from scratch, targeting the **AMD64 
 *   **Linear Framebuffer:** Hardware-accelerated graphics initialization bypassing legacy VGA text modes.
 
 ### Memory Management Subsystem (`MM`)
-*   **Physical Memory Manager (PMM):** High-performance **Bitmap Allocator** operating on 64-bit machine words (`uint64_t`).
+*   **Physical Memory Manager (PMM):** **Bitmap Allocator** operating on 64-bit machine words (`uint64_t`).
 *   **Hardware Acceleration:** Utilizes execution-level optimizations via compiler built-ins (`__builtin_ctzll`) executing the native `TZCNT`/`BSF` x86_64 instructions. Reduces search space time complexity significantly (O(N/64) word skips).
 *   **Memory Map Processing:** Parses raw physical memory maps provided by the bootloader, ensuring safety zones for reserved ACPI, MMIO, and kernel data regions. Fully enforces physical `NULL` page insulation (`bitmap_set(0)`).
 *   **Virtual Memory Manager (VMM).**  
@@ -20,6 +20,8 @@ Custom x86_64 operating system kernel built from scratch, targeting the **AMD64 
 *   **Interrupt Descriptor Table (IDT):** Complete x86_64 16-byte gate descriptor layout covering the first 32 hardware CPU exceptions.
 *   **Assembly Stub Alignment:** Low-level assembly wrapper (`idt.asm`) utilizing custom NASM macros to enforce context stack balance, capturing structural register frames (`r15` down to `rax`) alongside automatic error-code padding for uniform `System V AMD64 ABI` processing.
 *   **Black-Box Diagnostics:** Custom low-level serial port driver (`drivers/serial.c`) pushing direct `outb` stream logs into the host `COM1` pipeline for bulletproof runtime `Kernel Panic` analytics.
+*   **APIC:** Local APIC is enabled and works on the frequency of 1000Hz.
+*   **TSS:** Task state segment. Needed for multitasking and contains ist(stack pointer), that saves when the stack is gone.
 
 ---
 
@@ -45,7 +47,7 @@ OS/
 │   │   ├── idt/         # Exception Vectors & Assembly Stack Frames
 |   |   └── interrupts/  # Interrupt handlers, APIC and so on
 │   ├── drivers/         # Bare-Metal Peripheral Drivers (Serial COM1)
-|   ├── klib/            # Kernel library, contains functions for memory (kmalloc, memset...)
+|   ├── klib/            # Kernel library, contains functions for memory (kmalloc, memset...), time...
 |   ├── lib/             # Stdio for now
 │   ├── mm/              # Memory Managers
 │   ├── kernel.c         # Kernel Initialization Orchestrator & System Entry Point

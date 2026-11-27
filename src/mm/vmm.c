@@ -8,12 +8,12 @@
 
 extern volatile struct limine_hhdm_request hhdm_request;
 
-static inline void* phys_to_virt(uint64_t phys) {
+void* phys_to_virt(uint64_t phys) {
     uint64_t hhdm_offset = hhdm_request.response->offset;
     return (void*)(phys + hhdm_offset);
 }
 
-static inline uint64_t virt_to_phys(void* virt) {
+uint64_t virt_to_phys(void* virt) {
     uint64_t hhdm_offset = hhdm_request.response->offset;
     return (uint64_t)virt - hhdm_offset;
 }

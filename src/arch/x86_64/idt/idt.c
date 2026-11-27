@@ -23,6 +23,7 @@ void idt_set_descriptor(uint8_t vector, void* isr, uint8_t attributes, uint8_t i
 extern void apic_error_handler(void);
 extern void apic_spurious_handler(void);
 extern void apic_timer_handler(void);
+extern void keyboard_handler(void);
 
 void idt_init(void) {
     idt_ptr.limit = (sizeof(struct idt_entry) * 256) - 1;
@@ -42,6 +43,7 @@ void idt_init(void) {
     idt_set_descriptor(0xFE, (void*)apic_error_handler, 0x8E, 0);
     idt_set_descriptor(0xFF, (void*)apic_spurious_handler, 0x8E, 0);
     idt_set_descriptor(0x20, (void*)apic_timer_handler, 0x8E, 0);
+    idt_set_descriptor(0x21, (void*)keyboard_handler, 0x8E, 0);
 
     __asm__ volatile ("lidt %0" :: "m"(idt_ptr));
 }

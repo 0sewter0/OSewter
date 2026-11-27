@@ -35,7 +35,11 @@ OBJ = src/kernel.o \
 	  src/arch/x86_64/gdt/tss/tss.o \
 	  src/klib/mem/kmalloc.o \
 	  src/arch/x86_64/interrupts/apic/apic.o \
-	  src/arch/x86_64/interrupts/pic/pic.o
+	  src/arch/x86_64/interrupts/pic/pic.o \
+	  src/klib/time/time.o \
+	  src/acpi/acpi.o \
+	  src/drivers/keyboard/simple.o \
+	  src/drivers/ioapic.o
 
 src/mm/pmm.o: src/mm/pmm.c src/mm/pmm.h src/limine.h
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -80,6 +84,18 @@ src/arch/x86_64/interrupts/apic/apic.o: src/arch/x86_64/interrupts/apic/apic.c s
 src/arch/x86_64/interrupts/pic/pic.o: src/arch/x86_64/interrupts/pic/pic.c src/arch/x86_64/interrupts/pic/pic.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
+src/klib/time/time.o: src/klib/time/time.c src/klib/time/time.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+src/acpi/acpi.o: src/acpi/acpi.c src/acpi/acpi.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+src/drivers/ioapic.o: src/drivers/ioapic.c src/drivers/ioapic.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+src/drivers/keyboard/simple.o: src/drivers/keyboard/simple.c src/drivers/keyboard/simple.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
 iso_root/limine.conf: src/limine.conf
 	mkdir -p $(@D)
 	cp $< $@
@@ -115,7 +131,7 @@ run: $(ISO)
 	qemu-system-x86_64 -M q35 -m 2G -cdrom $(ISO) -serial stdio -no-reboot -no-shutdown
 
 clean:
-	rm -f src/kernel.o iso_root/boot/kernel.elf \
+	rm -f $(OBJ) src/kernel.o iso_root/boot/kernel.elf \
 		iso_root/limine.conf \
 		iso_root/boot/limine-bios.sys \
 		iso_root/boot/limine-bios-cd.bin \

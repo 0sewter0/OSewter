@@ -138,3 +138,13 @@ apic_timer_handler:
 
     POP_ALL
     iretq
+
+global keyboard_handler
+extern keyboard_irq_callback
+
+keyboard_handler:
+    PUSH_ALL
+    call keyboard_irq_callback
+    call apic_eoi
+    POP_ALL
+    iretq

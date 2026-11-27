@@ -23,11 +23,11 @@ size_t pmm_bitmap_size_bytes = 0;
 size_t pmm_last_word = 0;
 
 static inline void bitmap_set(size_t bit) {
-    pmm_bitmap[bit / 64] |= (1 << (bit % 64));
+    pmm_bitmap[bit / 64] |= (1ULL << (bit % 64));
 }
 
 static inline void bitmap_clear(size_t bit) {
-    pmm_bitmap[bit / 64] &= ~(1 << (bit % 64));
+    pmm_bitmap[bit / 64] &= ~(1ULL << (bit % 64));
 }
 
 uintptr_t pmm_alloc_page(void) {
@@ -48,8 +48,8 @@ uintptr_t pmm_alloc_page(void) {
         return (uintptr_t)(total_bit_index * 4096);
     }
 
-    for (size_t w = 0; w < pmm_last_word; w++) {
-        if (pmm_bitmap[w] == 0xFFFFFFFFFFFFFFFFULL) {
+    for(size_t w = 0; w < pmm_last_word; w++) {
+        if(pmm_bitmap[w] == 0xFFFFFFFFFFFFFFFFULL) {
             continue;
         }
 
@@ -68,13 +68,13 @@ uintptr_t pmm_alloc_page(void) {
 }
 
 void pmm_free_page(uintptr_t physical_address) {
-    if (physical_address % 4096 != 0) {
+    if(physical_address % 4096 != 0) {
         return;
     }
 
     size_t page_index = physical_address / 4096;
     
-    if (page_index >= pmm_total_pages) {
+    if(page_index >= pmm_total_pages) {
         return;
     }
 
@@ -83,7 +83,7 @@ void pmm_free_page(uintptr_t physical_address) {
 
     pmm_bitmap[word_index] &= ~(1ULL << bit_index);
 
-    if (word_index < pmm_last_word) {
+    if(word_index < pmm_last_word) {
         pmm_last_word = word_index;
     }
 }
